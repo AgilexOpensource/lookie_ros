@@ -93,6 +93,7 @@ config/
 │   ├── kstone.yaml               # lookie_control: kstone engine config
 │   └── teleop.yaml               # lookie_teleop: model-specific values
 ├── lookie_teleop/common.yaml     # shared by all models
+├── lookie_teleop/fastdds.xml     # Fast DDS profile of lookie_teleop
 ├── xr_media_ros/xr_media.yaml    # shared by all models
 └── twist_mux.yaml               # chassis velocity sources, priorities and timeouts
 ```
@@ -130,6 +131,8 @@ This starts `xr_media_ros` (XR card only, no media), `lookie_teleop` and `twist_
 `twist_mux` sits in front of the kstone chassis velocity input: teleop publishes on `lookie_teleop/cmd_vel` and the mux forwards it to `kstone/chassis/control/cmd_vel`. Sources, priorities and timeouts are listed in `config/twist_mux.yaml`; adding a source is one entry there. Teleop is quiet when idle, so it does not hold the topic with zeros and block another source. Without `twist_mux` installed, a warning is logged and teleop writes the kstone chassis input directly (`mux:=false` does the same).
 
 The teleop source currently has priority 100 and timeout 0.15 s; the `navigation` source (`navigation/cmd_vel`) has priority 10 and timeout 0.3 s, so teleop takes over whenever it is active. After joystick release, stopping zeros continue until settling or a 2 s wait expires; that source remains active during the tail. kstone's velocity lease is 0.25 s, and fresh velocity (including zero) outranks pose targets. Without the mux, the kstone velocity input must have only one publisher; other sources must not bypass the mux and write the chassis driver directly.
+
+`lookie_teleop` runs with `config/lookie_teleop/fastdds.xml` so it reaches the loopback-only `xr_media_ros` without `ROS_LOCALHOST_ONLY`; other readers of `/xr_media` (e.g. `ros2 topic echo`) need `ROS_LOCALHOST_ONLY=1` or that file in `FASTRTPS_DEFAULT_PROFILES_FILE`.
 
 Arguments: `model`, `config`, `namespace` (same as above), `xr`, `teleop` and `mux` (default `true`; `false` skips that node).
 

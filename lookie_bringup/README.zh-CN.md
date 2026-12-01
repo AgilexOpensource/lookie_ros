@@ -93,6 +93,7 @@ config/
 │   ├── kstone.yaml               # lookie_control：kstone 引擎配置
 │   └── teleop.yaml               # lookie_teleop：机型相关的值
 ├── lookie_teleop/common.yaml     # 所有机型共用
+├── lookie_teleop/fastdds.xml     # lookie_teleop 的 Fast DDS 配置
 ├── xr_media_ros/xr_media.yaml    # 所有机型共用
 └── twist_mux.yaml               # 底盘速度源、优先级和超时
 ```
@@ -130,6 +131,8 @@ ros2 launch lookie_bringup teleop.launch.py
 `twist_mux` 位于 kstone 的底盘速度入口之前：遥操作发布到 `lookie_teleop/cmd_vel`，由它转发到 `kstone/chassis/control/cmd_vel`。各速度源及其优先级、超时在 `config/twist_mux.yaml`，加一路源只需在那里加一项。遥操作空闲时不发零速，所以话题上没有活跃速度源时，其他源不会被零速压住。未安装 `twist_mux` 时打警告并回退为遥操作直接写 kstone 的底盘入口（`mux:=false` 同样如此）。
 
 当前遥操作源的优先级为 100、超时为 0.15 s；导航源 `navigation`（`navigation/cmd_vel`）优先级为 10、超时为 0.3 s，遥操作一有输出就接管。摇杆归零后继续发停车零速，直到停稳或最多等待 2 s；这期间仍占用该速度源。kstone 的速度租约为 0.25 s，新鲜速度（含零速）优先于位姿目标。未启用 mux 时，kstone 速度入口只能有一个发布者；其他源不要绕过 mux 直接写底盘驱动。
+
+`lookie_teleop` 加载 `config/lookie_teleop/fastdds.xml`，不需要 `ROS_LOCALHOST_ONLY` 就能连上只走回环的 `xr_media_ros`；其他读 `/xr_media` 的进程（如 `ros2 topic echo`）需设 `ROS_LOCALHOST_ONLY=1`，或把 `FASTRTPS_DEFAULT_PROFILES_FILE` 设为该文件。
 
 参数：`model`、`config`、`namespace`（同上），`xr`、`teleop`、`mux`（默认 `true`，`false` 时不启动对应节点）。
 

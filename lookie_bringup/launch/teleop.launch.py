@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, GroupAction, OpaqueFunction, SetEnvironmentVariable
 from launch.logging import get_logger
 from launch_ros.actions import Node
 
@@ -54,7 +54,12 @@ def _setup(context, *args, **kwargs):
         }
         if mux is not None:
             params['chassis_cmd_topic'] = TELEOP_CMD_VEL
-        actions.append(include('lookie_teleop', 'teleop.launch.py', params))
+        # Only for lookie_teleop: reaches the loopback-only xr_media_node as well as kstone.
+        profile = Path(get_package_share_directory('lookie_bringup')) / 'config' / 'lookie_teleop' / 'fastdds.xml'
+        actions.append(GroupAction(scoped=True, actions=[
+            SetEnvironmentVariable('FASTRTPS_DEFAULT_PROFILES_FILE', str(profile)),
+            include('lookie_teleop', 'teleop.launch.py', params),
+        ]))
     if mux is not None:
         actions.insert(0, mux)
     return actions
