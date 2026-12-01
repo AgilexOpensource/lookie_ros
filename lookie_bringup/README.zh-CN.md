@@ -74,7 +74,7 @@ ros2 launch lookie_bringup lookie.launch.py sim:=true rviz:=true fixed_frame:=ba
 | joint bridge | `/trio/driver/feedback/joint_states`、`/trio/driver/control/joint_states` |
 | kstone_ros | `/trio/kstone/...` |
 | 遥操作 | `/trio/lookie_teleop` |
-| 速度仲裁 | `/trio/twist_mux`；输入 `/trio/lookie_teleop/cmd_vel`，输出 `/trio/kstone/chassis/control/cmd_vel` |
+| 速度仲裁 | `/trio/twist_mux`；输入 `/trio/lookie_teleop/cmd_vel` 和 `/trio/navigation/cmd_vel`，输出 `/trio/kstone/chassis/control/cmd_vel` |
 | XR | `/xr_media`（共用，不加命名空间） |
 
 TF 坐标系使用前缀 `<namespace>/`。kstone 的世界坐标系是 `trio/odom`。底盘驱动广播 `trio/odom` → `trio/base_footprint`。URDF 的根是 `base_footprint`（底盘正下方的地面点），`robot_state_publisher` 从这里接续 TF 树，kstone 也直接把这份里程计当作根位姿读取。RViz 的 Fixed Frame 为 `trio/odom`，可以看到底盘运动。没有底盘驱动或其他 `odom` 来源时，`trio/odom` 不存在，RViz 无法显示机器人，此时用 `fixed_frame:=base_footprint`。
@@ -129,7 +129,7 @@ ros2 launch lookie_bringup teleop.launch.py
 
 `twist_mux` 位于 kstone 的底盘速度入口之前：遥操作发布到 `lookie_teleop/cmd_vel`，由它转发到 `kstone/chassis/control/cmd_vel`。各速度源及其优先级、超时在 `config/twist_mux.yaml`，加一路源只需在那里加一项。遥操作空闲时不发零速，所以话题上没有活跃速度源时，其他源不会被零速压住。未安装 `twist_mux` 时打警告并回退为遥操作直接写 kstone 的底盘入口（`mux:=false` 同样如此）。
 
-当前遥操作源的优先级为 100、超时为 0.15 s。摇杆归零后继续发停车零速，直到停稳或最多等待 2 s；这期间仍占用该速度源。kstone 的速度租约为 0.25 s，新鲜速度（含零速）优先于位姿目标。未启用 mux 时，kstone 速度入口只能有一个发布者；其他源不要绕过 mux 直接写底盘驱动。
+当前遥操作源的优先级为 100、超时为 0.15 s；导航源 `navigation`（`navigation/cmd_vel`）优先级为 10、超时为 0.3 s，遥操作一有输出就接管。摇杆归零后继续发停车零速，直到停稳或最多等待 2 s；这期间仍占用该速度源。kstone 的速度租约为 0.25 s，新鲜速度（含零速）优先于位姿目标。未启用 mux 时，kstone 速度入口只能有一个发布者；其他源不要绕过 mux 直接写底盘驱动。
 
 参数：`model`、`config`、`namespace`（同上），`xr`、`teleop`、`mux`（默认 `true`，`false` 时不启动对应节点）。
 

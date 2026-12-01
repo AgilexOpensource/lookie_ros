@@ -13,3 +13,8 @@
         # base moving for timeout + 0.25 s.
         timeout: 0.15
         priority: 100
+      navigation:
+        topic: navigation/cmd_vel
+        # Below teleop so the operator can always take over.
+        timeout: 0.3
+        priority: 10
