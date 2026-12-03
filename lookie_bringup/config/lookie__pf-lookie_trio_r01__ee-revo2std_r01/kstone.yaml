@@ -48,9 +48,9 @@ solver:
 robot:
   type: loopback
   initial:
-    torso_joint1: -0.688
-    torso_joint2: 1.219
-    torso_joint3: -0.531
+    torso_joint1: -0.791
+    torso_joint2: 1.215
+    torso_joint3: -0.424
     torso_joint4: 0.0
     head_joint1: 0.0
     head_joint2: 0.0
