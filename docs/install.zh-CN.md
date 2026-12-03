@@ -111,12 +111,13 @@ xr_media --init-certs
 ```bash
 cd ~/lookie_ws
 source /opt/ros/humble/setup.bash
-rosdep install --from-paths src --ignore-src -r -y --skip-keys "xr_media warehouse_ros_mongo"
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "warehouse_ros_mongo xr_media"
 python3 -m colcon build
 source install/setup.bash
 ```
 
-`python3 -m colcon` 让节点使用运行 colcon 的 Python：已激活虚拟环境时用虚拟环境的，否则用系统的。同一工作空间应始终在同一环境中编译。加 `--packages-up-to <功能包>` 只编译该包及其依赖。`--skip-keys` 跳过已由 pip 安装的 `xr_media`，以及 agx_arm_ros 的 MoveIt 包声明、但 Humble 没有提供的 `warehouse_ros_mongo`。
+`python3 -m colcon` 让节点使用运行 colcon 的 Python：已激活虚拟环境时用虚拟环境的，否则用系统的。同一工作空间应始终在同一环境中编译。加 `--packages-up-to <功能包>` 只编译该包及其依赖。同一工作空间不要混用带与不带 `--symlink-install` 的编译：`ament_cmake_python` 包会报 `failed to create symbolic link ... Is a directory`。切换前先删掉 `build/` 和 `install/`。`--skip-keys` 只列 rosdep 在本机解析不到的 key：`xr_media` 由 pip 提供，Humble 没有 `warehouse_ros_mongo`。
 
 在运行 Lookie 的终端中执行 `source ~/lookie_ws/install/setup.bash`；使用虚拟环境时先执行 `source ~/lookie_ws/.venv/bin/activate`。多人共用的机器上不要在 `~/.bashrc` 中激活虚拟环境：这会改变所有终端的 Python，包括不使用它的其他模块。然后按 [lookie_bringup](../lookie_bringup/README.zh-CN.md#使用) 设置机型。
 

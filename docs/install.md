@@ -111,12 +111,13 @@ This overwrites `cert.pem` and `key.pem` under `${XDG_CONFIG_HOME:-$HOME/.config
 ```bash
 cd ~/lookie_ws
 source /opt/ros/humble/setup.bash
-rosdep install --from-paths src --ignore-src -r -y --skip-keys "xr_media warehouse_ros_mongo"
+rosdep install --from-paths src --ignore-src -r -y \
+  --skip-keys "warehouse_ros_mongo xr_media"
 python3 -m colcon build
 source install/setup.bash
 ```
 
-`python3 -m colcon` makes the nodes use the Python that runs colcon: the venv Python when it is active, otherwise the system Python. Build the workspace always in the same environment. Add `--packages-up-to <package>` to build one package and its dependencies. `--skip-keys` skips `xr_media`, which pip already installed, and `warehouse_ros_mongo`, which the agx_arm_ros MoveIt package declares but Humble does not ship.
+`python3 -m colcon` makes the nodes use the Python that runs colcon: the venv Python when it is active, otherwise the system Python. Build the workspace always in the same environment. Add `--packages-up-to <package>` to build one package and its dependencies. Do not mix builds with and without `--symlink-install` in one workspace: `ament_cmake_python` packages then fail with `failed to create symbolic link ... Is a directory`. Delete `build/` and `install/` before switching. `--skip-keys` covers the keys rosdep cannot resolve here: `xr_media` comes from pip, and Humble does not ship `warehouse_ros_mongo`.
 
 In every terminal that runs Lookie, run `source ~/lookie_ws/install/setup.bash`; with a venv, run `source ~/lookie_ws/.venv/bin/activate` first. Avoid activating the venv in `~/.bashrc` on shared machines: it changes the Python of every terminal, including other modules that do not use it. Then set the model as described in [lookie_bringup](../lookie_bringup/README.md#usage).
 
