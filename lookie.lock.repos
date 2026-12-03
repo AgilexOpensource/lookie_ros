@@ -12,7 +12,7 @@ repositories:
   lookie_description:
     type: git
     url: https://github.com/AgilexOpensource/lookie_description.git
-    version: 4078a7f296d44696f0e114f2011d09ba4763cbc0
+    version: 3785e3b79bdea05a54bdc62c746354c9edab27b5
   xr_media_ros:
     type: git
     url: https://github.com/AgilexOpensource/xr_media_ros.git
