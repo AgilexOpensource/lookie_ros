@@ -95,10 +95,9 @@ modules:
     frame: chest_link
     joints: [torso_joint1, torso_joint2, torso_joint3, torso_joint4]
     reference: chassis_base_link
-    # weight: 5
-    weight: 1
-    position_weight: [5, 0, 5]
-    orientation_weight: [1, 1, 1]
+    weight: 5
+    position_weight: [1, 0, 1]
+    orientation_weight: [0.2, 0.2, 0.2]
     world_axes: true
     lm_damping: 0.1
     position_tolerance: 0.001
