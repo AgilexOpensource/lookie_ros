@@ -5,7 +5,8 @@ Python modules, launch files and config/URDF files are compared by content; comp
 sources are compared by modification time against the package's last colcon build.
 Content differences mark a package STALE; newer compiled sources only mark it CHECK, since
 a git checkout or copy also updates modification times. Exit code 1 for either, or when a
-package is not built.
+package is not built. Config samples under an `examples` directory are skipped, and a
+colcon --symlink-install workspace is followed through its egg-link.
 
   scripts/check_install.py                      # every package under <workspace>/src
   scripts/check_install.py lookie_bringup kstone_ros
@@ -25,6 +26,7 @@ DATA_SUFFIXES = {'.py', '.yaml', '.yml', '.urdf', '.xacro', '.rviz', '.json', '.
 COMPILED_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx', '.msg', '.srv', '.action'}
 BUILD_FILES = {'CMakeLists.txt', 'setup.py', 'setup.cfg', 'package.xml'}
 SKIP_DIRS = {'.git', '__pycache__', 'build', 'install', 'log', 'test', 'tests', '.pytest_cache'}
+SKIP_SUBDIRS = {'examples'}  # sample configs are meant to be copied, not installed
 MAX_LISTED = 8
 
 
@@ -54,7 +56,7 @@ def source_packages(src: Path) -> dict:
 
 def _files(base: Path, suffixes):
     for root, dirs, files in os.walk(base):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS and d not in SKIP_SUBDIRS]
         for name in files:
             path = Path(root) / name
             if path.suffix in suffixes or name in BUILD_FILES:
@@ -66,6 +68,27 @@ def _site_packages(prefix: Path):
     candidates = [prefix / rel, *prefix.glob('lib/python3*/site-packages'),
                   *prefix.glob('local/lib/python3*/dist-packages')]
     return next((p for p in candidates if p.is_dir()), None)
+
+
+def _module_base(prefix: Path, name: str):
+    """Return the directory that holds <name>/ for an ament_python package.
+
+    colcon --symlink-install uses a development egg-link to build/<name> instead of copying
+    the module into site-packages, so follow that link when site-packages has no module.
+    """
+    site = _site_packages(prefix)
+    if site is None:
+        return None
+    if (site / name).is_dir():
+        return site
+    for link in sorted(site.glob('*.egg-link')):
+        try:
+            base = Path(link.read_text(encoding='utf-8').splitlines()[0].strip())
+        except (OSError, IndexError):
+            continue
+        if (base / name).exists():
+            return base
+    return None
 
 
 def check(name: str, src: Path, build_type: str, ws: Path) -> list:
@@ -89,11 +112,11 @@ def check(name: str, src: Path, build_type: str, ws: Path) -> list:
                 problems.append(f'differs: {path.relative_to(src)}')
 
     if build_type == 'ament_python':
-        site = _site_packages(prefix)
+        base = _module_base(prefix, name)
         module_dir = src / name
-        if site and module_dir.is_dir():
+        if base and module_dir.is_dir():
             for path in _files(module_dir, {'.py'}):
-                installed = site / path.relative_to(src)
+                installed = base / path.relative_to(src)
                 if not installed.exists():
                     problems.append(f'not installed: {path.relative_to(src)}')
                 elif not installed.is_symlink() and not filecmp.cmp(path, installed, shallow=False):
