@@ -28,7 +28,7 @@ repositories:
   fold_ros:
     type: git
     url: https://github.com/AgilexOpensource/fold_ros.git
-    version: 64777b63d7303411096a130c6f5bb9f69c077d6f
+    version: b2f9bcdfffcf14bc6c18ee0fcc410116d83de644
   agx_arm_ros:
     type: git
     url: https://github.com/agilexrobotics/agx_arm_ros.git

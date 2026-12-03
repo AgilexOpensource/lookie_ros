@@ -65,4 +65,4 @@ fold:
       polarity: 1.0
       lower_limit: -1.5707963267948966
       upper_limit: 1.5707963267948966
-      torque_b: 30.0
+      torque_b: 50.0
