@@ -4,7 +4,7 @@ repositories:
   kstone:
     type: git
     url: https://github.com/AgilexOpensource/kstone.git
-    version: a8d65709facfe1975c5055e81c3fc5f799fa8138
+    version: a9192b90595624bed8a49ae89c52e95945fd291f
   kstone_ros:
     type: git
     url: https://github.com/AgilexOpensource/kstone_ros.git
