@@ -9,6 +9,10 @@ feedback_rate: 50.0
 # A module silent this long is dropped from the merged feedback. Keep it at or below
 # kstone.yaml feedback_timeout_s: kstone only sees the republish time in the stamp.
 feedback_timeout_s: 0.15
+# A module whose drive reports disabled is withheld from the merged feedback, and for this
+# long after it reports enabled again, so kstone detaches the group and resyncs to the
+# measured position first. Must exceed kstone.yaml feedback_timeout_s.
+reenable_hold_s: 0.5
 
 modules:
   - name: fold

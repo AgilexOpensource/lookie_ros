@@ -7,7 +7,8 @@ import yaml
 
 from lookie_bringup.config import (
     available_models, feedback_timeout_warnings, load_bridge_topics, load_bringup_config, load_kstone_config,
-    load_teleop_config, motor_feedback_timeout_warnings, resolve_path, select_bringup_config)
+    load_teleop_config, motor_feedback_timeout_warnings, reenable_hold_warnings, resolve_path,
+    select_bringup_config)
 
 PKG = Path(__file__).resolve().parents[1]
 SRC = PKG.parents[1]
@@ -89,6 +90,26 @@ def test_model_motor_feedback_timeouts_raise_no_launch_warning(path):
 
 
 LIFT = '/**/lift_node:\n  ros__parameters:\n    module_key: lift\n'
+
+
+@pytest.mark.parametrize('path', CONFIGS, ids=_model)
+def test_model_reenable_hold_raises_no_launch_warning(path):
+    assert reenable_hold_warnings(path.parent / 'driver_joint_bridge.yaml', path.parent / 'kstone.yaml') == []
+
+
+@pytest.mark.parametrize('bridge, kstone, warns', [
+    ('reenable_hold_s: 0.5', 'feedback_timeout_s: 0.25', False),
+    ('modules: []', 'feedback_timeout_s: 0.25', False),  # bridge default 0.5
+    ('reenable_hold_s: 0.3', 'feedback_timeout_s: 0.25', False),
+    ('reenable_hold_s: 0.25', 'feedback_timeout_s: 0.25', True),
+    ('reenable_hold_s: 0', 'feedback_timeout_s: 0.25', True),
+    ('reenable_hold_s: 0.5', 'modules: {}', False),  # kstone timeout unset: nothing to compare
+    ('reenable_hold_s: x', 'feedback_timeout_s: 0.25', True),
+])
+def test_reenable_hold_warnings(tmp_path, bridge, kstone, warns):
+    (tmp_path / 'b.yaml').write_text(bridge)
+    (tmp_path / 'k.yaml').write_text(kstone)
+    assert bool(reenable_hold_warnings(tmp_path / 'b.yaml', tmp_path / 'k.yaml')) == warns
 
 
 @pytest.mark.parametrize('params, kstone, warns', [

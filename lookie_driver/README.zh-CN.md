@@ -73,6 +73,8 @@ ros2 launch lookie_driver joint_bridge.launch.py bridge_config:=$CFG/driver_join
 
 以 `trio` 为例，关节桥把各模组的关节状态合并发布到 `/trio/driver/feedback/joint_states`，并在 `/trio/driver/control/joint_states` 接收命令。关节名与 Lookie URDF 一致；Revo2 的 mimic 关节（`*_distal`）不经过关节桥。
 
+电机状态报告 `enabled: false` 的模组不进合并反馈，重新使能后再停发 `reenable_hold_s`。失能的部位仍在报它已经控制不了的位置，转发出去会让 kstone 无法 detach 该分组；留出这段空隙，分组会在下发命令前重新 attach，部位就以实测位姿重新对齐，而不是弹回失能前的目标。`reenable_hold_s` 必须大于 kstone 的 `feedback_timeout_s`，否则启动时会告警。
+
 底盘节点运行在 `/trio/driver/chassis` 下，所用的包由 `driver_ros.yaml` 中的 `/**/chassis/<package>` 段指定：Neo 为 `lookie_neo_base`，Trio 为 `lookie_trio_base`。它订阅 `cmd_vel`，发布 `odom`、`battery_state` 和 `rc/joy`（以及 `/diagnostics`），并广播 TF `trio/odom` → `trio/base_footprint`。速度符号等底盘参数见安装表中链接的各包 README。
 
 ## 配置

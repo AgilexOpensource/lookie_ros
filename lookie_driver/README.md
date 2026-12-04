@@ -73,6 +73,8 @@ The files are checked against each other and the URDF before any node starts.
 
 With `trio`, the joint bridge merges module joint states into `/trio/driver/feedback/joint_states` and accepts commands on `/trio/driver/control/joint_states`. Joint names follow the Lookie URDF; Revo2 mimic joints (`*_distal`) are not bridged.
 
+A module whose motor status reports `enabled: false` is left out of the merged feedback, and so is a module for the `reenable_hold_s` after it reports enabled again. A disabled part keeps reporting positions it no longer controls; withholding them makes kstone detach its group, and the hold makes the group attach again before any command, so the part is rebased to its measured position instead of jumping to the target held before the disable. Keep `reenable_hold_s` above kstone's `feedback_timeout_s`: the launch warns otherwise.
+
 The chassis node runs in `/trio/driver/chassis`. Its package is the one named by the `/**/chassis/<package>` section of `driver_ros.yaml`: `lookie_neo_base` on Neo, `lookie_trio_base` on Trio. It subscribes to `cmd_vel`, publishes `odom`, `battery_state` and `rc/joy` (plus `/diagnostics`), and broadcasts TF `trio/odom` → `trio/base_footprint`. The package READMEs linked in the install table describe velocity signs and other chassis parameters.
 
 ## Configuration

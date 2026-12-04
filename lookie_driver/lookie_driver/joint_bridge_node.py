@@ -9,12 +9,15 @@ from typing import Dict, List, Optional, Set, Tuple
 
 import rclpy
 import yaml
+from diagnostic_msgs.msg import DiagnosticArray
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
 
 DEFAULT_FEEDBACK_TOPIC = "feedback/joint_states"
 DEFAULT_CONTROL_TOPIC = "control/joint_states"
+DEFAULT_STATUS_TOPIC = "feedback/motor_status"
 DEFAULT_FEEDBACK_RATE = 50.0
+DEFAULT_REENABLE_HOLD_S = 0.5
 
 
 def _robot_topic(relative: str) -> str:
@@ -65,6 +68,17 @@ def _parse_module_topics(raw: dict, module_name: str) -> Tuple[str, str]:
     return topics[0], topics[1]
 
 
+def _parse_status_topic(raw: dict) -> Optional[str]:
+    """Module motor status topic: explicit, or <namespace>/feedback/motor_status when namespaced."""
+    topic = raw.get("status_topic")
+    if topic is None:
+        namespace = str(raw.get("namespace", "")).strip("/")
+        if not namespace:
+            return None
+        topic = f"{namespace}/{DEFAULT_STATUS_TOPIC}"
+    return _robot_topic(str(topic))
+
+
 def _remap_joint_state(msg: JointState, local_to_robot: Dict[str, str]) -> JointState:
     out = JointState()
     out.header = msg.header
@@ -103,6 +117,11 @@ class BridgeModule:
     latest_feedback: Optional[JointState] = field(default=None, repr=False)
     feedback_stamp: Optional[float] = field(default=None, repr=False)
     control_pub: object = field(default=None, repr=False)
+    status_topic: Optional[str] = None
+    # A module whose drive is disabled is not under control: its feedback is withheld so the controller
+    # detaches it, and a re-enable withholds it for reenable_hold_s more so the controller rebases first.
+    status_enabled: bool = True
+    enabled_since: Optional[float] = None
 
 
 class JointBridgeNode(Node):
@@ -139,6 +158,11 @@ class JointBridgeNode(Node):
         if not math.isfinite(self._feedback_timeout_s) or self._feedback_timeout_s <= 0.0:
             raise ValueError("feedback_timeout_s must be finite and positive")
 
+        hold = float(cfg.get("reenable_hold_s", DEFAULT_REENABLE_HOLD_S))
+        self._reenable_hold_s = float(self.declare_parameter("reenable_hold_s", hold).value)
+        if not math.isfinite(self._reenable_hold_s) or self._reenable_hold_s < 0.0:
+            raise ValueError("reenable_hold_s must be finite and at least 0")
+
         self._modules: List[BridgeModule] = []
         module_order: List[str] = []
         claimed_robot_joints: Dict[str, str] = {}
@@ -167,6 +191,7 @@ class JointBridgeNode(Node):
                 local_to_robot=local_to_robot,
                 robot_to_local={v: k for k, v in local_to_robot.items()},
                 robot_joints=robot_joints,
+                status_topic=_parse_status_topic(raw),
             )
             self._modules.append(module)
             module_order.append(name)
@@ -190,6 +215,13 @@ class JointBridgeNode(Node):
                 10,
             )
             module.control_pub = self.create_publisher(JointState, module.control_topic, 10)
+            if module.status_topic is not None:
+                self.create_subscription(
+                    DiagnosticArray,
+                    module.status_topic,
+                    lambda msg, mod=module: self._on_module_status(mod, msg),
+                    10,
+                )
 
         self._feedback_timer = self.create_timer(
             1.0 / feedback_rate,
@@ -212,6 +244,35 @@ class JointBridgeNode(Node):
         module.latest_feedback = _remap_joint_state(msg, module.local_to_robot)
         module.feedback_stamp = time.monotonic()
 
+    def _on_module_status(self, module: BridgeModule, msg: DiagnosticArray) -> None:
+        """Track whether a module's drive is enabled, from its motor status diagnostics."""
+        # Only explicit evidence withholds feedback: a driver that cannot report its enable state still
+        # sends fresh samples, and dropping those would flap the group on every status glitch.
+        states = [
+            value.value
+            for status in msg.status
+            for value in status.values
+            if value.key == "enabled"
+        ]
+        if not states:
+            return
+        enabled = "false" not in states
+        if enabled == module.status_enabled:
+            return
+        module.status_enabled = enabled
+        if enabled:
+            module.enabled_since = time.monotonic()
+            self.get_logger().info(
+                "module '%s' drive enabled: feedback withheld %.2f s so the controller rebases first"
+                % (module.name, self._reenable_hold_s)
+            )
+        else:
+            module.enabled_since = None
+            self.get_logger().info(
+                "module '%s' drive disabled: feedback withheld so the controller detaches it"
+                % module.name
+            )
+
     def _publish_merged_feedback(self) -> None:
         # Freshness is decided here per module (like the old ik_teleop bridge): a module silent for
         # feedback_timeout_s is left out, so its joints age out downstream while the others continue.
@@ -224,6 +285,13 @@ class JointBridgeNode(Node):
             fb = module.latest_feedback
             if (fb is None or not fb.name or module.feedback_stamp is None
                     or now - module.feedback_stamp > self._feedback_timeout_s):
+                continue
+            # A disabled module still reports positions it no longer controls; passing them on would keep
+            # the controller from detaching it, so a re-enable would resume the pre-disable target.
+            if not module.status_enabled:
+                continue
+            if (module.enabled_since is not None
+                    and now - module.enabled_since < self._reenable_hold_s):
                 continue
 
             for i in range(len(fb.name)):

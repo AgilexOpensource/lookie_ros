@@ -171,6 +171,35 @@ MOTOR_FEEDBACK_TIMEOUT_DEFAULT = 0.5  # head/lift/fold node default when the par
 MOTOR_FEEDBACK_TIMEOUT_MARGIN = 0.05
 
 
+BRIDGE_REENABLE_HOLD_DEFAULT = 0.5  # joint_bridge_node default when the YAML omits it
+
+
+def reenable_hold_warnings(bridge_config, kstone_config) -> list:
+    """Cross-file timing rule: a bridge re-enable hold must outlast kstone's feedback timeout.
+
+    The bridge withholds a module's feedback while its drive is disabled and for reenable_hold_s
+    after it is enabled again, so kstone sees the group stale, detaches it and resyncs to the
+    measured position before commanding it. A shorter hold leaves the group attached and the part
+    jumps to the target held before the disable.
+    Returns warnings; never raises.
+    """
+    try:
+        hold = float(_load_mapping(bridge_config).get('reenable_hold_s',
+                                                      BRIDGE_REENABLE_HOLD_DEFAULT))
+        kstone = _load_mapping(kstone_config).get('feedback_timeout_s')
+        if kstone is None:
+            return []
+        kstone = float(kstone)
+    except Exception as exc:  # noqa: BLE001 - a check must not stop the launch
+        return [f'could not compare the bridge re-enable hold: {exc}']
+    if hold - kstone >= MOTOR_FEEDBACK_TIMEOUT_MARGIN - 1e-9:
+        return []
+    return [f'joint bridge reenable_hold_s ({hold}) must exceed kstone feedback_timeout_s ({kstone}) '
+            f'by at least {MOTOR_FEEDBACK_TIMEOUT_MARGIN} s; otherwise a part disabled and enabled again '
+            f'may jump to the target held before the disable '
+            f'({bridge_config}, {kstone_config})']
+
+
 def motor_feedback_timeout_warnings(params_file, kstone_config) -> list:
     """Cross-file timing rule: keep each motor driver's feedback_timeout above kstone's.
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from lookie_driver.joint_bridge_node import _parse_module_topics
+from lookie_driver.joint_bridge_node import _parse_module_topics, _parse_status_topic
 from lookie_driver.layout import validate_namespace
 from lookie_driver.models import actuated_urdf_joints, chassis_package, torso_key, validate
 
@@ -162,6 +162,13 @@ def test_module_topics_relative_to_node_namespace():
         'torso/feedback/joint_states', 'torso/control/joint_states')
     assert _parse_module_topics(
         {'feedback_topic': '/abs/fb', 'control_topic': 'rel/ctl'}, 'x') == ('/abs/fb', 'rel/ctl')
+
+
+def test_module_status_topic_follows_the_namespace():
+    assert _parse_status_topic({'namespace': 'head'}) == 'head/feedback/motor_status'
+    assert _parse_status_topic({'namespace': '/torso/'}) == 'torso/feedback/motor_status'
+    assert _parse_status_topic({'status_topic': '/abs/status'}) == '/abs/status'
+    assert _parse_status_topic({'feedback_topic': 'a', 'control_topic': 'b'}) is None
 
 
 @needs_urdf
