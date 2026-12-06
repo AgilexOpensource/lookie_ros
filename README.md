@@ -129,6 +129,7 @@ The debug server and the viewer page listen only on `127.0.0.1`; from another co
 - **A driver exits at startup**: its CAN interface is down or misnamed. Run `ros2 run lookie_bringup can_bind.sh --list`.
 - **RViz shows no robot**: no chassis odometry is running (for example `sim:=true`). Add `fixed_frame:=base_footprint` to step 3.
 - **kstone exits at startup with `unknown key` or `KST-E1xx`**: the config and the kstone version do not match, usually because only some repositories were updated or the workspace was not rebuilt. Pull every repository, rebuild, and run `python3 src/lookie_ros/scripts/check_install.py`.
+- **A Python SDK still behaves as before after updating [requirements.lock.txt](requirements.lock.txt)**: pip compares versions, not commits, so `pip install -r` keeps an installed `xr_media`, `pyAgxArm` or `agx_motor_sdk` whose version did not change. Reinstall it with `pip3 install --force-reinstall --no-deps "<its line from requirements.lock.txt>"` and restart the nodes that use it.
 - **The robot does not follow kstone**: check `ros2 topic echo /trio/kstone/state --qos-durability transient_local --full-length` (`/neo/...` on Neo); it waits for joint feedback before it holds.
 - **The headset page does not load**: the headset and the robot must be on the same network, and the certificate must be trusted.
 

@@ -129,6 +129,7 @@ ros2 launch lookie_bringup kstone.launch.py debug_port:=7311
 - **驱动启动后立即退出**：对应的 CAN 接口未启用或名称不对，运行 `ros2 run lookie_bringup can_bind.sh --list` 检查。
 - **RViz 中看不到机器人**：没有底盘里程计（例如 `sim:=true`）。第 3 步加上 `fixed_frame:=base_footprint`。
 - **kstone 启动即退出，报 `unknown key` 或 `KST-E1xx`**：配置与 kstone 版本不一致，通常是只更新了部分仓库或没有重新编译。拉取全部仓库后重新编译，并运行 `python3 src/lookie_ros/scripts/check_install.py`。
+- **更新 [requirements.lock.txt](requirements.lock.txt) 后 Python SDK 行为没变**：pip 只比较版本号，不比较 commit，版本号没变时 `pip install -r` 会保留已安装的 `xr_media`、`pyAgxArm` 或 `agx_motor_sdk`。用 `pip3 install --force-reinstall --no-deps "<requirements.lock.txt 中对应的那一行>"` 单独重装，并重启用到它的节点。
 - **机器人不跟随 kstone**：用 `ros2 topic echo /trio/kstone/state --qos-durability transient_local --full-length` 查看状态（Neo 为 `/neo/...`）；kstone 收到关节反馈后才会保持位姿。
 - **头显页面打不开**：头显和机器人需在同一网络，并且已信任证书。
 
