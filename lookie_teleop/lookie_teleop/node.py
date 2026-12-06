@@ -63,7 +63,7 @@ PARAMS = {
     # chassis velocity topic; empty uses the kstone chassis velocity port from the engine config
     "chassis_cmd_topic": "",
     "joy_z_rate": 0.10, "joy_pitch_rate": 0.3,
-    "headset_forward_axis": [1.0, 0.0, 0.0], "mount_max_deg": 35.0, "yaw_warn_deg": 15.0,
+    "headset_forward_axis": [1.0, 0.0, 0.0], "mount_max_deg": 45.0, "yaw_warn_deg": 15.0,
     "calib_x": [0.15, 0.70], "calib_z": [-0.6, 0.3], "min_cross": 0.10, "max_side": 0.20,
     "spacing_tol": 0.10,
     "R_body_to_torso": [0.0, 0.0, 0.0],

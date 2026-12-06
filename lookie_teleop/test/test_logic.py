@@ -99,7 +99,7 @@ def test_profile_unknown_body_axis_raises():
 # --- calibration -----------------------------------------------------------------------------
 
 CAL = calibration.CalibConfig(
-    forward=(1.0, 0.0, 0.0), mount_max=math.radians(35), yaw_warn=math.radians(15),
+    forward=(1.0, 0.0, 0.0), mount_max=math.radians(45), yaw_warn=math.radians(15),
     x_range=(0.15, 0.7), z_range=(-0.6, 0.3), min_cross=0.1, max_side=0.2, spacing_tol=0.1)
 EYE_C = {"left": np.eye(3), "right": np.eye(3)}
 

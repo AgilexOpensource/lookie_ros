@@ -16,7 +16,7 @@ SIDES = ("left", "right")
 @dataclass
 class CalibConfig:
     forward: tuple = (1.0, 0.0, 0.0)
-    mount_max: float = np.radians(35.0)
+    mount_max: float = np.radians(45.0)
     yaw_warn: float = np.radians(15.0)
     x_range: tuple = (0.15, 0.70)
     z_range: tuple = (-0.60, 0.30)

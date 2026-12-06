@@ -251,7 +251,7 @@ $$H_0 = R_z(\psi_0)\,R_{mount},\qquad R_{mount}=R_y(\theta_m)R_x(\phi_m)$$
 （前向轴由参数 `headset_forward_axis` 给出），之后
 $$B_t = H_t\,R_{mount}^{-1},\qquad F_h(t)=\big(\mathrm{pos}(B_t),\;R_z(\mathrm{yaw}(B_t))\big)$$
 
-- $|\theta_m|$ 或 $|\phi_m|$ > `mount_max_deg`=35° → **拒绝校准**（挂歪了，yaw 提取会失真）。
+- $|\theta_m|$ 或 $|\phi_m|$ > `mount_max_deg`=45° → **拒绝校准**（挂歪了，yaw 提取会失真）。
 - 头显 yaw 与两手连线法向的夹角 > 15° → **仅警告**（头显朝向与胸口不一致，会导致底盘/腰 yaw 有固定偏差）。
 - 身体前倾角 $\theta_t=\mathrm{pitch}(B_t)$，用于腰 pitch 映射。
 
@@ -277,7 +277,7 @@ $$B_t = H_t\,R_{mount}^{-1},\qquad F_h(t)=\big(\mathrm{pos}(B_t),\;R_z(\mathrm{y
 | --- | --- | --- |
 | 设备 | 头显和两手柄在线、近 `xr_timeout_s` 内均有 transform | 拒绝 |
 | 运控 | `~/state` 未超时、无 `fault`、`fresh=true`（`require_fresh`，无驱动的纯仿真可关；`ee_feedback_groups` 和 `ignored_feedback_groups` 中的组除外）、所需模块 `enabled` | 拒绝 |
-| 挂载角 | $\lvert\theta_m\rvert,\lvert\phi_m\rvert \le 35°$ | 拒绝 |
+| 挂载角 | $\lvert\theta_m\rvert,\lvert\phi_m\rvert \le 45°$ | 拒绝 |
 | 前后 | $0.15 \le x_i \le 0.70$（手柄在胸前，不在身后/贴身） | 拒绝 |
 | 不交叉 | $y_L - y_R \ge 0.10$ | 拒绝 |
 | 不单侧 | $\lvert (y_L+y_R)/2\rvert \le 0.20$ | 拒绝 |
@@ -505,7 +505,7 @@ Neo 两种末端配置都覆盖 `joy_z_rate=0.015`、`waist_z_range=[-0.97,0.4]`
 | 震动 | `haptic_long_press` / `haptic_grip_engage` | `[1.0, 100, 2, 250]` / `[1.0, 100]` |
 | 摇杆 | `deadzone` / `max_vx` / `max_vy` / `max_wz` | 0.15 / 0.5 / 0.5 / 1.0（`common.yaml` 的三个速度上限为 0.8 / 0.8 / 1.5） |
 | 摇杆腰偏置 | `joy_z_rate` / `joy_pitch_rate` | 0.10 m/s / 0.3 rad/s |
-| 挂载 | `headset_forward_axis` / `mount_max_deg` / `yaw_warn_deg` | `[1,0,0]` / 35 / 15 |
+| 挂载 | `headset_forward_axis` / `mount_max_deg` / `yaw_warn_deg` | `[1,0,0]` / 45 / 15 |
 | 校准 | `calib_x` / `calib_z` / `min_cross` / `max_side` / `spacing_tol`（仅警告） | `[0.15,0.70]` / `[-0.60,0.30]` / 0.10 / 0.20 / 0.10 |
 | 映射 | `R_body_to_torso`（rpy） / `controller_tcp`（xyz + rpy） | `[0,0,0]` / 全 0（common.yaml），按末端在 teleop.yaml 中设置。**始终以右手柄为参考**给出（+X 指向前方，+Y 朝内即掌心方向，+Z 向上；由 xr_media 从 WebXR grip pose 转换，原点在弯曲手指的中心），左手柄取镜像（y、roll、yaw 取反）。xyz 在**旋转后**的系中给出：先按 rpy 旋转，点再沿旋转后的轴偏移 $T=R_{\mathrm{rpy}}\cdot\text{Translate}(xyz)$（**不是**工业惯例的 $T=[R\mid xyz]$，故 rpy 变化时该点随之移动）；旋转后的 TCP 系水平朝前即对应末端 Home 姿态。夹爪：`[0.055,0,0.03,0,0.5236,0]`（沿按键面板平面内前方 5.5 cm，再沿面板法线 3 cm，pitch 30°）→ `*_gripper_tip`；Revo2 灵巧手：`[0,0.05,0,0,0.5236,0]`（朝内 5 cm，位于 pitch 转轴上，旋转不改变其位置，pitch 30°）→ `*_palm`（URDF 中手轴线上 +0.07 m）。§8.1 |
 | 映射 | `lean_pivot_m` | 0（neo、trio：0.27，§8.1、§8.2） |

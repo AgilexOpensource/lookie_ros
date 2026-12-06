@@ -25,7 +25,7 @@
 
     # headset mount / calibration (A)
     headset_forward_axis: [1.0, 0.0, 0.0]
-    mount_max_deg: 35.0
+    mount_max_deg: 45.0
     yaw_warn_deg: 15.0
     calib_x: [0.15, 0.70]
     calib_z: [-0.6, 0.3]

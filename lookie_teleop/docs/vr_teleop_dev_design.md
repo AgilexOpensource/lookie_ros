@@ -251,7 +251,7 @@ $$H_0 = R_z(\psi_0)\,R_{mount},\qquad R_{mount}=R_y(\theta_m)R_x(\phi_m)$$
 (the forward axis is given by the parameter `headset_forward_axis`), and afterwards
 $$B_t = H_t\,R_{mount}^{-1},\qquad F_h(t)=\big(\mathrm{pos}(B_t),\;R_z(\mathrm{yaw}(B_t))\big)$$
 
-- $|\theta_m|$ or $|\phi_m|$ > `mount_max_deg`=35° → **calibration rejected** (mounted crooked; yaw extraction would be distorted).
+- $|\theta_m|$ or $|\phi_m|$ > `mount_max_deg`=45° → **calibration rejected** (mounted crooked; yaw extraction would be distorted).
 - Angle between the headset yaw and the normal of the line joining the two hands > 15° → **warning only** (the headset heading does not match the chest, which causes a fixed chassis / waist yaw deviation).
 - The body forward lean angle $\theta_t=\mathrm{pitch}(B_t)$ is used for the waist pitch mapping.
 
@@ -277,7 +277,7 @@ $$B_t = H_t\,R_{mount}^{-1},\qquad F_h(t)=\big(\mathrm{pos}(B_t),\;R_z(\mathrm{y
 | --- | --- | --- |
 | Devices | Headset and both controllers online, each with a transform within the last `xr_timeout_s` | Reject |
 | Motion control | `~/state` not timed out, no `fault`, `fresh=true` (`require_fresh`, may be turned off for pure simulation without drivers; the groups in `ee_feedback_groups` and `ignored_feedback_groups` are excepted), required modules `enabled` | Reject |
-| Mount angle | $\lvert\theta_m\rvert,\lvert\phi_m\rvert \le 35°$ | Reject |
+| Mount angle | $\lvert\theta_m\rvert,\lvert\phi_m\rvert \le 45°$ | Reject |
 | Forward/backward | $0.15 \le x_i \le 0.70$ (controllers in front of the chest, not behind the body / against the body) | Reject |
 | Not crossed | $y_L - y_R \ge 0.10$ | Reject |
 | Not one-sided | $\lvert (y_L+y_R)/2\rvert \le 0.20$ | Reject |
@@ -505,7 +505,7 @@ Both Neo end-effector configs override `joy_z_rate=0.015`, `waist_z_range=[-0.97
 | Haptics | `haptic_long_press` / `haptic_grip_engage` | `[1.0, 100, 2, 250]` / `[1.0, 100]` |
 | Joysticks | `deadzone` / `max_vx` / `max_vy` / `max_wz` | 0.15 / 0.5 / 0.5 / 1.0 (`common.yaml` sets the three speed limits to 0.8 / 0.8 / 1.5) |
 | Joystick waist offset | `joy_z_rate` / `joy_pitch_rate` | 0.10 m/s / 0.3 rad/s |
-| Mount | `headset_forward_axis` / `mount_max_deg` / `yaw_warn_deg` | `[1,0,0]` / 35 / 15 |
+| Mount | `headset_forward_axis` / `mount_max_deg` / `yaw_warn_deg` | `[1,0,0]` / 45 / 15 |
 | Calibration | `calib_x` / `calib_z` / `min_cross` / `max_side` / `spacing_tol` (warning only) | `[0.15,0.70]` / `[-0.60,0.30]` / 0.10 / 0.20 / 0.10 |
 | Mapping | `R_body_to_torso` (rpy) / `controller_tcp` (xyz + rpy) | `[0,0,0]` / all 0 (common.yaml); set per end effector in teleop.yaml. **Always given for the right controller** (+X pointing, +Y inward towards the palm, +Z up; xr_media converts the WebXR grip pose, whose origin is at the curled fingers); the left controller uses the mirror image (y, roll, yaw negated). xyz is given in the **rotated** frame: the frame is rotated by rpy and the point then lies xyz along the rotated axes ($T=R_{\mathrm{rpy}}\cdot\text{Translate}(xyz)$, *not* the robot-industry $T=[R\mid xyz]$, so the point moves when rpy changes); that TCP frame level and forward maps to the end-effector Home orientation. Gripper: `[0.055,0,0.03,0,0.5236,0]` (5.5 cm ahead along the button-face plane, 3 cm along the panel normal, pitched 30°) → `*_gripper_tip`; Revo2 hand: `[0,0.05,0,0,0.5236,0]` (5 cm inward, on the pitch axis, so the rotation does not move it, pitch 30°) → `*_palm` (URDF, +0.07 m on the hand axis). §8.1 |
 | Mapping | `lean_pivot_m` | 0 (neo, trio: 0.27, §8.1, §8.2) |
