@@ -190,7 +190,7 @@ The system **stops teleoperation automatically** when it detects any of the foll
 | Category | Condition |
 | --- | --- |
 | Device | Recentering during teleoperation, or a sudden jump of the headset pose |
-| Robot | Motion control state is lost or reports a fault; a required module is disabled or taken over by another program; the chassis keeps moving away from its target; returning to the initial pose fails |
+| Robot | Motion control state is lost or reports a fault; a required module is disabled or taken over by another program; returning to the initial pose fails |
 
 After an automatic stop, the robot holds its current pose and the chassis stops. **Only long press B and the index trigger (end effector) work.**
 

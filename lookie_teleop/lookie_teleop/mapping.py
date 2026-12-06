@@ -223,12 +223,6 @@ class ChassisConfig:
     vx_max: float = 0.5                   # body-x (forward) target speed (m/s)
     vy_max: float = 0.5                   # body-y (lateral) target speed (m/s); ellipse with vx_max
     w_max: float = 1.0
-    diverge_pos: float = 0.2              # base farther than this from the desired pose (m) ...
-    diverge_ang: float = math.radians(15.0)
-    diverge_v: float = 0.05               # ... and moving away from it faster than this (m/s) ...
-    diverge_w: float = 0.1                # ... or turning away faster than this (rad/s) ...
-    # ... for this long -> fault (a lagging base under a swaying operator moves away for up to ~0.7 s)
-    diverge_s: float = 1.5
     # False (differential): only the operator's forward walk moves the target, along its own heading;
     # sideways steps are dropped
     lateral: bool = True
@@ -257,10 +251,6 @@ class Chassis:
         self.ref = None
         self.fh_ref = None
         self.target = None
-        self.fault = None
-        self._fb = None
-        self._vel = np.zeros(3)
-        self._diverging = 0.0
         self._yaw = 0.0           # yaw relative to ref, unwrapped: desired / target / feedback
         self._tyaw = 0.0
         self._fb_yaw = 0.0
@@ -271,10 +261,6 @@ class Chassis:
         self.ref = np.asarray(chassis_xyyaw, dtype=float).copy()
         self.fh_ref = fh.copy()
         self.target = self.ref.copy()
-        self.fault = None
-        self._fb = None
-        self._vel = np.zeros(3)
-        self._diverging = 0.0
         self._yaw = 0.0
         self._tyaw = 0.0
         self._fb_yaw = 0.0
@@ -282,8 +268,7 @@ class Chassis:
         self._ahead = 0.0
 
     def update(self, fh: np.ndarray, dt: float, feedback=None) -> np.ndarray:
-        """``feedback``: measured chassis (x, y, yaw). A base that keeps moving away from the desired
-        pose beyond ``diverge_*`` (e.g. a reversed axis) sets ``fault``."""
+        """``feedback``: measured chassis (x, y, yaw)."""
         cfg = self.cfg
         d = planar(invert(self.fh_ref) @ fh)
         trans = _soft_deadband(d[:2] * cfg.scale, cfg.deadband_pos)
@@ -323,27 +308,9 @@ class Chassis:
                 h = np.array([math.cos(fb[2]), math.sin(fb[2])])
                 self.target[:2] = fb[:2] + h * float((self.target[:2] - fb[:2]) @ h)
             self._fb_yaw += wrap_angle(fb[2] - self.ref[2] - self._fb_yaw)
-            self._check_divergence(desired if cfg.lateral else self.target, dyaw, fb, dt)
             self._tyaw = self._fb_yaw + float(np.clip(self._tyaw - self._fb_yaw, -YAW_LEAD_MAX, YAW_LEAD_MAX))
         self.target[2] = wrap_angle(self.ref[2] + self._tyaw)
         return self.target
-
-    def _check_divergence(self, desired, dyaw, fb, dt):
-        cfg = self.cfg
-        if self._fb is not None and dt > 0.0:
-            d = fb - self._fb
-            d[2] = wrap_angle(d[2])
-            a = dt / (0.15 + dt)                  # ~0.15 s low-pass on the feedback velocity
-            self._vel += a * (d / dt - self._vel)
-        self._fb = fb.copy()
-        err = desired[:2] - fb[:2]
-        n = float(np.linalg.norm(err))
-        eyaw = dyaw - self._fb_yaw
-        away = ((n > cfg.diverge_pos and float(self._vel[:2] @ err) / n < -cfg.diverge_v)
-                or (abs(eyaw) > cfg.diverge_ang and self._vel[2] * math.copysign(1.0, eyaw) < -cfg.diverge_w))
-        self._diverging = self._diverging + dt if away else 0.0
-        if self._diverging > cfg.diverge_s and self.fault is None:
-            self.fault = f"chassis moving away from target (error {n:.2f} m / {math.degrees(eyaw):.0f}°)"
 
 
 class Settle:

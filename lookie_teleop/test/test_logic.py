@@ -89,7 +89,6 @@ def test_chassis_without_lateral_drops_what_lies_beside_the_base():
     target = ch.update(heading_frame([1.0, 0.0, 1.4], 0.0), 1.0, feedback=[0.0, 0.0, math.radians(30.0)])
     c = math.cos(math.radians(30.0))
     np.testing.assert_allclose(target[:2], [c * c, c * 0.5], atol=1e-9)
-    assert ch.fault is None
 
 
 def test_profile_unknown_body_axis_raises():
@@ -418,23 +417,9 @@ def test_chassis_target_ignores_a_lagging_base():
     np.testing.assert_allclose(t, [1.0, 0.0, 1.0], atol=1e-9)                      # no clamp to feedback
 
 
-def test_chassis_faults_when_base_runs_away_from_target():
-    # Reversed lateral axis: the target barely moves and the base keeps moving the other way; this
-    # must fault instead of chasing forever.
-    ch = Chassis(ChassisConfig(deadband_pos=0.0, deadband_ang=0.0))
-    fh = heading_frame([0, 0, 0], 0.0)
-    ch.record([0.0, 0.0, 0.0], fh)
-    fb, dt, t = np.zeros(3), 0.02, 0.0
-    while ch.fault is None and t < 3.0:
-        ch.update(heading_frame([0.0, 0.01, 0], 0.0), dt, feedback=fb.copy())
-        fb[1] -= 0.35 * dt
-        t += dt
-    assert ch.fault is not None and 1.8 < t < 2.5
-
-
 def test_chassis_yaw_keeps_its_direction_past_180_degrees():
     # Operator turns a full circle quickly; the base lags behind. Neither the desired turn nor the
-    # chased target may flip sign once more than 180° ahead (the base turned back and faulted).
+    # chased target may flip sign once more than 180° ahead (the base would turn back).
     ch = Chassis(ChassisConfig(deadband_pos=0.0, deadband_ang=0.0, w_max=10))
     ch.record([0.0, 0.0, 0.0], heading_frame([0, 0, 0], 0.0))
     fb, dt, lead = np.zeros(3), 0.02, 0.0
@@ -444,20 +429,7 @@ def test_chassis_yaw_keeps_its_direction_past_180_degrees():
         assert wrap_angle(target[2] - fb[2]) <= 1e-9          # always asks to keep turning negative
         lead = max(lead, abs(wrap_angle(target[2] - fb[2])))
         fb[2] = wrap_angle(fb[2] - 0.6 * dt)
-    assert ch.fault is None
     assert lead == pytest.approx(YAW_LEAD_MAX)                 # the base fell far behind; lead capped
-
-
-def test_chassis_lagging_base_moving_toward_target_does_not_fault():
-    ch = Chassis(ChassisConfig(deadband_pos=0.0, deadband_ang=0.0, vx_max=10, vy_max=10))
-    ch.record([0.0, 0.0, 0.0], heading_frame([0, 0, 0], 0.0))
-    fb, dt = np.zeros(3), 0.02
-    for _ in range(200):                      # operator 1 m ahead, base creeping after it
-        ch.update(heading_frame([1.0, 0, 0], 0.0), dt, feedback=fb.copy())
-        fb[0] += 0.2 * dt
-    assert ch.fault is None
-    ch.record([0.0, 0.0, 0.0], heading_frame([0, 0, 0], 0.0))
-    assert ch.fault is None
 
 
 def test_settle_waits_for_the_base_to_stop_after_stick_release():

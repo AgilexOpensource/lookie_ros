@@ -943,9 +943,6 @@ class TeleopNode(Node):
                 and self.chassis_pose_pub is not None):
             fb = self.fb.get("chassis")
             x, y, yaw = self.chassis.update(fh, dt, planar(fb) if fb is not None else None)
-            if self.chassis.fault:
-                self._disable(self.chassis.fault)
-                return
             msg = self._stamped(PoseStamped, self.profile.chassis_pose_frame)
             msg.pose.position.x, msg.pose.position.y = float(x), float(y)
             msg.pose.orientation.w, msg.pose.orientation.z = math.cos(yaw / 2.0), math.sin(yaw / 2.0)
