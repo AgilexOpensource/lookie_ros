@@ -571,7 +571,7 @@ lookie_bringup/
 ├── config/<model>/
 │   ├── bringup.yaml                 # teleop.xr_media / teleop.lookie_teleop 指向下面的文件
 │   └── teleop.yaml                  # body_axes + 末端执行器（ee_modules / ee_open / ee_close）
-├── config/xr_media_ros/xr_media.yaml   # xr_media_ros：只有 XR 卡片，不配置 media
+├── config/xr_media_ros/xr_media.yaml   # xr_media_ros：XR 卡片，以及头部/左/右相机预览
 ├── config/lookie_teleop/common.yaml    # 各机型共用的调参，被 teleop.yaml 覆盖
 ├── config/twist_mux.yaml              # 速度源、优先级与超时
 └── launch/teleop.launch.py          # xr_media_ros + lookie_teleop + twist_mux，不启动 kstone_ros

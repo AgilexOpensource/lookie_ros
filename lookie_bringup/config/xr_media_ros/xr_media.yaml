@@ -1,4 +1,4 @@
-# xr_media_ros for Lookie teleop: XR card only (headset pose, controllers, buttons), no media streams.
+# xr_media_ros for Lookie teleop: XR card (headset pose, controllers, buttons) plus head, left and right camera previews.
 xr_media_node:
   ros__parameters:
     topic_prefix: /xr_media
@@ -8,3 +8,9 @@ xr_media_node:
       max_clients: 2
       cert_path: ""
       key_path: ""
+    media:
+      # video_input: topics this node subscribes to; keys are only card labels, values must be absolute topic names
+      video_input:
+        head: /camera_head/color/image_rect_raw/vaapi_compress
+        left: /camera_left/color/image_rect_raw/vaapi_compress
+        right: /camera_right/color/image_rect_raw/vaapi_compress

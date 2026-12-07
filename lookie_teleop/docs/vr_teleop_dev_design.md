@@ -571,7 +571,7 @@ lookie_bringup/
 ├── config/<model>/
 │   ├── bringup.yaml                 # teleop.xr_media / teleop.lookie_teleop point to the files below
 │   └── teleop.yaml                  # body_axes + end effectors (ee_modules / ee_open / ee_close)
-├── config/xr_media_ros/xr_media.yaml   # xr_media_ros: XR card only, media not configured
+├── config/xr_media_ros/xr_media.yaml   # xr_media_ros: XR card plus head / left / right camera previews
 ├── config/lookie_teleop/common.yaml    # tuning shared by all models, overridden by teleop.yaml
 ├── config/twist_mux.yaml              # velocity sources, priorities and timeouts
 └── launch/teleop.launch.py          # xr_media_ros + lookie_teleop + twist_mux, does not start kstone_ros

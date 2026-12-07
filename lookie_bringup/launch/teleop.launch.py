@@ -1,4 +1,4 @@
-"""Lookie VR teleop: xr_media_ros (XR card only) + lookie_teleop, using this model's configs.
+"""Lookie VR teleop: xr_media_ros (XR card + camera previews) + lookie_teleop, using this model's configs.
 
 kstone_ros is not started here; launch it separately before teleoperating. twist_mux arbitrates the
 chassis velocity input of kstone (config/twist_mux.yaml lists the sources), so lookie_teleop publishes on

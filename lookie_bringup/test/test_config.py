@@ -180,7 +180,8 @@ def test_teleop_config_resolves(path):
     cfg = load_teleop_config(path, _lookup)
     assert cfg.xr_media.parent.name == 'xr_media_ros'
     xr = yaml.safe_load(cfg.xr_media.read_text())['xr_media_node']['ros__parameters']
-    assert 'media' not in xr
+    assert set(xr['media']['video_input']) == {'head', 'left', 'right'}
+    assert all(t.startswith('/') for t in xr['media']['video_input'].values())
     assert cfg.lookie_teleop == (PKG / 'config' / 'lookie_teleop' / 'common.yaml',
                                  path.parent / 'teleop.yaml')
     merged = {}
