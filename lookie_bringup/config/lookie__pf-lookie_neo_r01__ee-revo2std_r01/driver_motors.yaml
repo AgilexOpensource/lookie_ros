@@ -18,8 +18,8 @@ head:
     - joint_name: head_joint1
       node_id: 1
       polarity: -1.0
-      lower_limit: -0.5
-      upper_limit: 0.9
+      lower_limit: -0.3490658503988659
+      upper_limit: 0.8726646259971648
       torque_limit: 6.0
 
     - joint_name: head_joint2
