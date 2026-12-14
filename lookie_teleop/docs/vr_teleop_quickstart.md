@@ -106,7 +106,7 @@ Long press **B**. The robot's torso and arms return to the initial pose and the 
 
 1. **Double-press** a grip trigger and **hold** it on the second press. That controller vibrates once and the arm on that side starts following.
 2. At first, **keep your hand still or move it slowly** and wait for the robot arm to catch up with your hand smoothly.
-3. Once it has caught up, operate normally. The arm follows your hand's movement and rotation 1:1. A point on the controller maps to the robot's end effector: about 6 cm ahead of the controller ↔ the gripper tip on gripper models; about 5 cm inward (towards your palm) ↔ the robot palm on dexterous-hand models. Turning your wrist turns the end effector about that point.
+3. Once it has caught up, operate normally. The arm follows your hand's movement and rotation 1:1. A fixed point on the controller maps to the robot's end effector (the gripper tip on gripper models, the palm on dexterous-hand models). Turning your wrist turns the end effector about that point.
 4. **Release the grip trigger and the arm stops immediately.**
 
 > **Tip**: After releasing the grip trigger, you can reposition yourself or your hand, then reactivate. The arm smoothly catches up to the new position. Use this when you cannot reach or your posture is awkward.
