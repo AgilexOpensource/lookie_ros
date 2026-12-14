@@ -3,6 +3,6 @@
 pyAgxArm @ git+https://github.com/agilexrobotics/pyAgxArm.git@d90e234ba8e408cfa964b38aa9120b3131fc9f85
 agx_motor_sdk @ git+https://github.com/kehuanjack/agx_motor_sdk.git@55c369e0db79114609cfc3001b4ada001bc71762
 bc-stark-sdk==2.0.9
-xr_media @ git+https://github.com/AgilexOpensource/xr_media.git@f4d659632d0540fe3daaf84f99b6526a9a43d745
+xr_media @ git+https://github.com/AgilexOpensource/xr_media.git@6887d481c7afa1fe757a186d46497cea376bcaf6
 numpy<2
 setuptools<80
