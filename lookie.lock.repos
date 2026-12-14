@@ -12,7 +12,7 @@ repositories:
   lookie_description:
     type: git
     url: https://github.com/AgilexOpensource/lookie_description.git
-    version: ef595594e8c055cc7e5f0b310fd7929d61405d00
+    version: 2bc6ee7021e25bd9bfbc1e6c029e06a23abd0dbc
   xr_media_ros:
     type: git
     url: https://github.com/AgilexOpensource/xr_media_ros.git
@@ -24,7 +24,7 @@ repositories:
   lift_ros:
     type: git
     url: https://github.com/AgilexOpensource/lift_ros.git
-    version: f66d0e19c3b50c976b4e9497e9869ce43869ce8c
+    version: 78481fdd67749113252d5f39d583bc4306628ecb
   fold_ros:
     type: git
     url: https://github.com/AgilexOpensource/fold_ros.git
