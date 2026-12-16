@@ -52,7 +52,7 @@ lift:
       profile_vel: 3.0
       profile_accel: 5.0
       profile_decel: 5.0
-      lower_limit: -1.3089969389957472
-      upper_limit: 1.3089969389957472
+      lower_limit: -1.5707963267948966
+      upper_limit: 1.5707963267948966
       torque_k: 1.0
       torque_b: 50.0  # effort estimate only; RB200 has no MIT/current limit (torque_limit unsupported)
